@@ -1,11 +1,51 @@
 from flask import Flask, render_template, request, jsonify, redirect, session
-from recognizer import recognize
-import csv
-import os
 import cv2
+from datetime import datetime
+import csv
+from recognizer import recognize
+import os
+import base64
+import mysql.connector as mysql
+
+def Mysql(qry,params,commit=False):
+    conn = mysql.connect(host='localhost',user='root',password='Awesome@2008',database='AttendAI')
+    cursor = conn.cursor()
+    cursor.execute(qry, params)
+    if commit:
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return 'Committed'
+    else:
+        result=cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return result
 
 
 
+def mark_attendance(student_id):
+    now = datetime.now()
+    date_today = now.strftime("%Y-%m-%d")   # MySQL DATE format
+    time_now = now.strftime("%H:%M:%S")     # MySQL TIME format
+
+    
+    check_qry = """
+        SELECT id FROM attendance
+        WHERE student_id = %s AND date = %s
+    """
+    existing = Mysql(check_qry, (student_id, date_today))
+
+    if existing:
+        return "Already marked"
+    
+    insert_qry = """
+        INSERT INTO attendance (student_id, date, time, status)
+        VALUES (%s, %s, %s, %s)
+    """
+    Mysql(insert_qry, (student_id, date_today, time_now, "Present"), commit=True)
+
+    return "Attendance marked"
 
 app = Flask(__name__)
 app.secret_key = "SECRET_KEY"
@@ -79,22 +119,44 @@ def about():
 def attendance():
     return render_template('attendance.html')
 
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        # Get text fields
-        student_name = request.form.get('studentName')
-        guardian_name = request.form.get('guardianName')
-        guardian_contact = request.form.get('guardianContact')
-        guardian_email = request.form.get('guardianEmail')
-        address = request.form.get('address')
-        student_id= request.form.get("studentID")
-        student_class=request.form.get("studentClass")
+
+        student_id = request.form.get("studentID")
+        student_name = request.form.get("studentName")
+        student_class = request.form.get("studentClass")
+        guardian_name = request.form.get("guardianName")
+        guardian_contact = request.form.get("guardianContact")
+        guardian_email = request.form.get("guardianEmail")
+        address = request.form.get("address")
+
         
-        with open("students.csv","a",newline='') as csvfile:
-            writer=csv.writer(csvfile)
-            record=[student_id,student_name,guardian_name,address,guardian_contact,guardian_email]
-            writer.writerow(record)
+        check_qry = "SELECT student_id FROM students WHERE student_id = %s"
+        exists = Mysql(check_qry, (student_id,))
+
+        if exists:
+            return "Student already registered"
+
+        
+        insert_qry = """
+            INSERT INTO students
+            (student_id, name, class, guardian_name, address, guardian_contact, guardian_email)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """
+
+        Mysql(insert_qry, (
+            student_id,
+            student_name,
+            student_class,
+            guardian_name,
+            address,
+            guardian_contact,
+            guardian_email
+        ), commit=True)
+            
+            
         # Handle file upload
         base_path = f"static/uploads/student/{student_id}"
         photo_folder = os.path.join(base_path, "photos")
@@ -122,20 +184,40 @@ def register():
 def success():
     return render_template('success.html')
 
-from recognizer import identify_student
+@app.route("/attendance_data")
+def attendance_data():
+    records = []
 
-@app.route("/scan", methods=["POST"])
-def scan():
-    file = request.files["frame"]
-    path = "temp/frame.jpg"
-    file.save(path)
+    qry = """
+        SELECT
+            s.student_id,
+            s.name,
+            s.address,
+            s.class,
+            s.guardian_name,
+            s.guardian_contact,
+            a.time
+        FROM attendance a
+        JOIN students s ON a.student_id = s.student_id
+        WHERE a.status = 'Present'
+        ORDER BY a.time ASC
+    """
 
-    student_id = identify_student(path)
-    if student_id:
-        mark_attendance(student_id)
-        return {"status": "success", "id": student_id}
-    else:
-        return {"status": "no_face"}
+    results = Mysql(qry)
+
+    for row in results:
+        records.append({
+            "photo": f"/static/uploads/student/{row['student_id']}/photos/1.jpg",
+            "name": row["name"],
+            "address": row["address"],
+            "time": row["time"].strftime("%H:%M:%S"),
+            "class": row["class"],
+            "contact": row["guardian_contact"],
+            "guardian": row["guardian_name"]
+        })
+
+    return jsonify(records)
+
 
 
 

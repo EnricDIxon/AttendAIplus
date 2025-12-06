@@ -4,67 +4,93 @@
     <meta charset="UTF-8">
     <title>Live Webcam Attendance</title>
     <style>
+        :root{--bg:#071056;--card:#0f5f89;--muted:#e6eef6}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;background:var(--bg);color:var(--muted)}
+        header{background:white;padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+        .brand{display:flex;gap:12px;align-items:center;color:#134f6a}
+        .brand img{width:40px;height:40px;border-radius:6px}
+        nav a{margin:0 12px;color:#222;text-decoration:none}
+        nav a.active{border-bottom:3px solid #2a3f8f}
+        main{padding:48px}
+        .card{background:var(--card);padding:34px;border-radius:6px;max-width:1100px;margin:0 auto}
+        .card h1{color:white;font-weight:600}
+        .card p, .card li{color:#dcebf4;line-height:1.7}
+        ul{padding-left:20px}
+        @media(max-width:700px){
+          header{padding:12px}
+          main{padding:20px}
+          .card{padding:18px}
+        }
         body {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-family: Arial, sans-serif;
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+            background: var(--bg);
+            color: var(--muted);
         }
         video {
             border: 2px solid #333;
             border-radius: 10px;
             margin-top: 20px;
         }
+        .webcam-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
     </style>
 </head>
 <body>
-    <header>
-        <div class="brand">
-            <div><strong>AttendAI+</strong></div>
-        </div>
-        <nav>
-            <a href="/about" >About Us</a>
-            <a href="/attendance">Attendance Register</a>
-            <a href="/register" class="active">Register Student</a>
-            <a href="/webcam" >Webcam</a>
-            <img src="\static\profile_logo.png" alt="avatar" style="width:44px;height:44px;border-radius:999px">
-        </nav>
-    </header>
+<header>
+    <div class="brand">
+        <div><strong>AttendAI+</strong></div>
+    </div>
+    <nav>
+        <a href="/about" >About Us</a>
+        <a href="/attendance">Attendance Register</a>
+        <a href="/register" >Register Student</a>
+        <a href="/webcam" class="active" >Webcam</a>
+        <img src="\static\profile_logo.png" alt="avatar" style="width:44px;height:44px;border-radius:999px">
+    </nav>
+</header>
+    <div class="webcam-wrapper">
+        <video id="webcam" width="640" height="480" autoplay></video>
+    </div>
 
-    <video id="webcam" width="640" height="480" autoplay></video>
 
-    <script>
-        const video = document.getElementById('webcam');
-        const canvas = document.createElement('canvas');
-        canvas.width = 640;
-        canvas.height = 480;
-        const context = canvas.getContext('2d');
+<script>
+    const video = document.getElementById('webcam');
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const context = canvas.getContext('2d');
 
-        // Access webcam
-        navigator.mediaDevices.getUserMedia({ video: true })
-            .then(stream => {
-                video.srcObject = stream;
-            })
-            .catch(err => alert("Error accessing webcam: " + err));
+    // Access webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+            video.srcObject = stream;
+        })
+        .catch(err => alert("Error accessing webcam: " + err));
 
-        // Capture frame every 1 second (1000 ms)
-        setInterval(() => {
-            context.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const imageData = canvas.toDataURL('image/jpeg');
+    // Capture frame every 1 second (1000 ms)
+    setInterval(() => {
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = canvas.toDataURL('image/jpeg');
 
-            // Send image to Flask backend for recognition
-            fetch('/recognize_frame', {
-                method: 'POST',
-                body: JSON.stringify({ image: imageData }),
-                headers: { 'Content-Type': 'application/json' }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.student_name) {
-                    console.log("Recognized:", data.student_name);
-                }
-            });
-        }, 1000); // adjust interval if needed
-    </script>
+        // Send image to Flask backend for recognition
+        fetch('/recognize_frame', {
+            method: 'POST',
+            body: JSON.stringify({ image: imageData }),
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.student_name) {
+                console.log("Recognized:", data.student_name);
+            }
+        });
+    }, 1000); // adjust interval if needed
+</script>
 </body>
 </html>
