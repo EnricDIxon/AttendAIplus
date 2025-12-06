@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration Successful</title>
+
+    <style>
+        body {
+            background: #071056;
+            color: white;
+            font-family: Inter, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+
+        .box {
+            background: #11608c;
+            padding: 40px 50px;
+            border-radius: 10px;
+            width: 380px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.4);
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #38c23b;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        p {
+            margin-top: 15px;
+            font-size: 15px;
+        }
+    </style>
+
+    <script>
+        // Redirect after 3 seconds
+        setTimeout(() => {
+            window.location.href = "/register";
+        }, 3000);
+    </script>
+
+</head>
+<body>
+
+<div class="box">
+    <h2>Student Registered Successfully</h2>
+    <div class="loader"></div>
+    <p>Redirecting back to registration page...</p>
+</div>
+
+</body>
+</html>

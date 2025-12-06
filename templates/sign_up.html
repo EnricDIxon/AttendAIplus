@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sign Up</title>
+<style>
+  :root{--bg:#071056;--card:#11608c;--accent:#41a20f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:#fff}
+  header{background:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between}
+  main{min-height:84vh;display:flex;align-items:center;justify-content:center}
+  .card{width:360px;background:var(--card);padding:28px;border-radius:4px;text-align:center}
+  input{width:100%;padding:12px;border-radius:18px;border:none;margin-bottom:12px}
+  .btn{background:var(--accent);padding:10px 18px;border-radius:18px;border:none;color:white;cursor:pointer}
+  @media(max-width:420px){.card{width:92%;padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:12px"><img src="" style="width:40px;height:40px"><strong>AttendAI+</strong></div>
+</header>
+
+<main>
+  <div class="card">
+    <h2 style="font-family:cursive">Create account</h2>
+    <form id="signup" action="/sign_up" method="post">
+      <label style="display:block;text-align:left;margin-bottom:6px">Email ID</label>
+      <input type="email" placeholder="Email ID" required name="email_id">
+      <label style="display:block;text-align:left;margin-bottom:6px">Password</label>
+      <input type="password" placeholder="Password" required name ="password">
+      <label style="display:block;text-align:left;margin-bottom:6px">Confirm Password</label>
+      <input type="password" placeholder="Confirm Password" required name = "confirm_password">
+      <div style="margin-top:10px">
+        <button class="btn" type="submit">SIGN UP</button>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

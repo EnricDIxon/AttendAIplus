@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Login</title>
+<style>
+  :root{--bg:#071056;--card:#11608c;--accent:#41a20f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:#fff}
+  header{background:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;font-family:cursive}
+  main{min-height:84vh;display:flex;align-items:center;justify-content:center}
+  .card{width:360px;background:var(--card);padding:28px;border-radius:4px;text-align:center}
+  .card h2{font-family:cursive;margin-bottom:18px}
+  input{width:100%;padding:12px;border-radius:18px;border:none;margin-bottom:12px}
+  .btn{background:var(--accent);padding:10px 18px;border-radius:18px;border:none;color:white;cursor:pointer}
+  .link{color:#dff3ff;text-decoration:underline}
+  @media(max-width:420px){.card{width:90%;padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:12px"><strong>AttendAI+</strong></div>
+  <nav><a href="/sign_up">Sign up</a></nav>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Welcome To AttendAI+</h2>
+    <form id="loginFormB" method = "post">
+      <label style="display:block;text-align:left;margin-bottom:6px">Email ID</label>
+      <input type="email" placeholder="Email ID" required name="loginEmailID">
+      <label style="display:block;text-align:left;margin-bottom:6px">Password</label>
+      <input type="password" placeholder="Password" required name="loginPassword">
+      <div style="margin-top:10px">
+        <button class="btn" type="submit">LOGIN <a class="link" href="/about"></a></button>
+      </div>
+    </form>
+    <p style="margin-top:18px">Don’t have an account? <a class="link" href="/sign_up">Sign up here</a></p>
+  </div>
+</main>
+
+</body>
+</html>

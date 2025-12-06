@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Register Student</title>
+    <style>
+        :root{--bg:#071056;--card:#11608c;--muted:#f6fbff}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:var(--muted)}
+        header{background:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+        .brand{display:flex;gap:12px;align-items:center;color:#134f6a}
+        .brand img{width:40px;height:40px;border-radius:6px}
+        nav a{margin:0 12px;color:#222;text-decoration:none}
+        nav a.active{border-bottom:3px solid #2a3f8f}
+        main{max-width:1100px;margin:28px auto;padding:20px;display:flex;gap:24px}
+        .form{flex:1;background:var(--card);padding:24px;border-radius:6px}
+        label{display:block;margin:12px 0 6px;font-size:14px;color:#d7eef6}
+        input, textarea{width:100%;padding:14px;border-radius:14px;border:none;margin-bottom:8px}
+        .side{width:260px;display:flex;flex-direction:column;align-items:center;gap:18px}
+        .photo{width:100%;height:220px;background:#e6e6e6;color:#444;display:flex;align-items:center;justify-content:center;border-radius:6px}
+        .btn{background:#38c23b;padding:10px 18px;border-radius:20px;border:none;cursor:pointer;color:white}
+        @media(max-width:900px){
+          main{flex-direction:column;padding:12px}
+          .side{width:100%}
+        }
+
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .custom-file-upload {
+            background-color: white;
+            color: black;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        .custom-file-upload:hover {
+            background-color: #dcdcdc;
+        }
+
+        #filename {
+            margin-top: 10px;
+            color: white;
+            font-size: 14px;
+        }
+        .upload-box {
+            width: 100px;
+            height: 180px;
+            background: #eee;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 5px;
+        }
+
+        #preview {
+            max-width: 100%;
+            max-height: 100%;
+            display: none; /* Hidden until an image is selected */
+            object-fit: contain;
+        }
+
+        .file-upload {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 30px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #ccc;
+            cursor: pointer;
+            font-size: 14px;
+            width:165px;
+            text-align:center
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .submit-btn {
+            width: 85%;
+            background: #2e8b57;
+            padding: 12px;
+            color: white;
+            border-radius: 8px;
+            border: none;
+            font-size: 18px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        .photo {
+            width: 280px;
+            height: 320px;
+            background: #e6e6e6;
+            border-radius: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 6px;
+            overflow-y: auto;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .photo img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .upload-btn {
+            background: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: black;
+            border: 1px solid black;
+            text-align: center;
+        }
+        #idPreview img {
+            width: 250px !important;
+            height: auto !important;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .photo-btn input {
+            display: none;
+        }
+        main {
+            display: flex;
+            justify-content: center;   /* Centers left-right */
+            align-items: flex-start;   /* Keeps layout at the top, not middle height */
+            padding-top: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            width: 80%;                 /* Controls form width (adjustable) */
+            max-width: 1100px;          /* Prevents stretching too wide */
+            justify-content: center;
+
+        }
+
+        .left {
+            width: 85%;
+
+        }
+        .right {
+            width: 10%;
+
+        }
+
+        .title {
+            text-align: center;
+            color: #D7EEF6;
+            font-size: 32px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .submit-btn-big {
+            background: #2aa05a;
+            color: white;
+            padding: 14px;
+            font-size: 18px;
+            width: 70%;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .submit-btn-big:hover {
+            background: #238a4d;
+        }
+        .background{
+            background: #81909e;
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            margin: 30px auto;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div><strong>AttendAI+</strong></div>
+    </div>
+    <nav>
+        <a href="/about" >About Us</a>
+        <a href="/attendance">Attendance Register</a>
+        <a href="/register" class="active">Register Student</a>
+        <a href="/webcam" >Webcam</a>
+        <img src="\static\profile_logo.png" alt="avatar" style="width:44px;height:44px;border-radius:999px">
+    </nav>
+</header>
+
+<main>
+    <div class="background">
+        <form id="regFormB" method="POST" action="/register" enctype="multipart/form-data">
+
+            <div class="container">
+
+                <!-- LEFT SIDE -->
+                <div class="left">
+
+                    <h2 class="title">Registration Form</h2>
+
+                    <label>Student ID</label>
+                    <input name="studentID" placeholder="Student ID" required>
+
+                    <label>Name Of Student</label>
+                    <input name="studentName" placeholder="Name">
+
+                    <label>Name Of Student</label>
+                    <input name="studentClass" placeholder="Class">
+
+                    <label>Name Of Guardian/Parent</label>
+                    <input name="guardianName" placeholder="Name">
+
+                    <label>Guardian Contact</label>
+                    <input name="guardianContact" placeholder="Contact">
+
+                    <label>Guardian Email</label>
+                    <input name="guardianEmail" type="email" placeholder="Email">
+
+                    <label>Residence Address</label>
+                    <textarea name="address" rows="3" placeholder="Address"></textarea>
+
+                </div>
+
+                <!-- RIGHT SIDE -->
+                <div class="right">
+
+                    <p>Student Photos</p>
+                    <div class="photo" id="multiPreview">
+                        <span style="color:#555;">Preview</span>
+                    </div>
+
+                    <label class="file-upload" style="color:black; ">
+                        Upload Photos
+                        <input type="file" name="studentPhotos" id="studentPhotos" accept="image/*" multiple>
+                    </label>
+
+                    <p>ID Card</p>
+                    <div class="photo" id="idPreview">
+                        <span style="color:#555;">Preview</span>
+                    </div>
+
+                    <label class="file-upload" style="color:black;">
+                        Upload ID
+                        <input type="file" name="idCard" id="idCard" accept="image/*">
+                    </label>
+
+                </div>
+
+            </div>
+
+            <!-- Submit at bottom (full width like your design) -->
+            <button type="submit" class="submit-btn-big">Submit</button>
+
+        </form>
+    </div>
+
+</main>
+
+
+
+<script>
+    document.getElementById("studentPhotos").addEventListener("change", function () {
+        const box = document.getElementById("multiPreview");
+        box.innerHTML = "";
+
+        for (const file of this.files) {
+            const img = document.createElement("img");
+            img.src = URL.createObjectURL(file);
+            box.appendChild(img);
+        }
+    });
+
+    document.getElementById("idCard").addEventListener("change", function () {
+        const box = document.getElementById("idPreview");
+        box.innerHTML = "";
+
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(this.files[0]);
+        img.style.width = "150px";
+        img.style.height = "150px";
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "8px";
+
+        box.appendChild(img);
+    });
+</script>
+
+
+</body>
+</html>

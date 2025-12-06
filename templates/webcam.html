@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Webcam Attendance</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+        video {
+            border: 2px solid #333;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div><strong>AttendAI+</strong></div>
+        </div>
+        <nav>
+            <a href="/about" >About Us</a>
+            <a href="/attendance">Attendance Register</a>
+            <a href="/register" class="active">Register Student</a>
+            <a href="/webcam" >Webcam</a>
+            <img src="\static\profile_logo.png" alt="avatar" style="width:44px;height:44px;border-radius:999px">
+        </nav>
+    </header>
+
+    <video id="webcam" width="640" height="480" autoplay></video>
+
+    <script>
+        const video = document.getElementById('webcam');
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 480;
+        const context = canvas.getContext('2d');
+
+        // Access webcam
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+            })
+            .catch(err => alert("Error accessing webcam: " + err));
+
+        // Capture frame every 1 second (1000 ms)
+        setInterval(() => {
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL('image/jpeg');
+
+            // Send image to Flask backend for recognition
+            fetch('/recognize_frame', {
+                method: 'POST',
+                body: JSON.stringify({ image: imageData }),
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.student_name) {
+                    console.log("Recognized:", data.student_name);
+                }
+            });
+        }, 1000); // adjust interval if needed
+    </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Attendance Register</title>
+    <style>
+        :root{--bg:#071056;--card:#0f5f89;--muted:#f0f5fb;--panel:#eaeaea}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;background:var(--bg);color:var(--muted)}
+        header{background:white;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+        .brand{display:flex;gap:12px;align-items:center;color:#134f6a}
+        .brand img{width:40px;height:40px;border-radius:6px}
+        nav a{margin:0 12px;color:#222;text-decoration:none}
+        nav a.active{border-bottom:3px solid #2a3f8f}
+        main{padding:28px}
+        .controls{max-width:1200px;margin:0 auto;display:flex;gap:16px;align-items:center;justify-content:space-between}
+        .controls .group{display:flex;gap:12px;align-items:center}
+        .controls input[type="date"], .controls select{
+          padding:8px 12px;border-radius:18px;border:0;outline:none;background:#fff;color:#111
+        }
+        .box{max-width:1200px;margin:24px auto;background:opaque}
+        .table-scroll{height:420px;overflow:auto;background:opaque;padding:6px}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:14px;text-align:center;background:var(--panel);border:2px solid rgba(0,0,0,1)}
+        @media(max-width:900px){
+          .controls{flex-direction:column;align-items:stretch}
+          .table-scroll{height:300px}
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div><strong>AttendAI+</strong></div>
+    </div>
+    <nav>
+        <a href="/about">About Us</a>
+        <a href="/attendance" class="active">Attendance Register</a>
+        <a href="/register">Register Student</a>
+        <img src="\static\profile_logo.png" alt="avatar" style="width:44px;height:44px;border-radius:999px">
+    </nav>
+</header>
+
+<main>
+    <div class="controls">
+        <div class="group">
+            <label style="color:#fff;padding-right:6px">DATE</label>
+            <input type="date" id="dateB">
+        </div>
+        <div class="group">
+            <label style="color:#fff;padding-right:6px">CLASS</label>
+            <select id="classB">
+                <option>1A</option>
+                <option>1B</option>
+                <option>1C</option>
+                <option>1D</option>
+
+                <option>2A</option>
+                <option>2B</option>
+                <option>2C</option>
+                <option>2D</option>
+
+                <option>3A</option>
+                <option>3B</option>
+                <option>3C</option>
+                <option>3D</option>
+
+                <option>4A</option>
+                <option>4B</option>
+                <option>4C</option>
+                <option>4D</option>
+
+                <option>5A</option>
+                <option>5B</option>
+                <option>5C</option>
+                <option>5D</option>
+
+                <option>6A</option>
+                <option>6B</option>
+                <option>6C</option>
+                <option>6D</option>
+
+                <option>7A</option>
+                <option>7B</option>
+                <option>7C</option>
+                <option>7D</option>
+
+                <option>8A</option>
+                <option>8B</option>
+                <option>8C</option>
+                <option>8D</option>
+
+                <option>9A</option>
+                <option>9B</option>
+                <option>9C</option>
+                <option>9D</option>
+
+                <option>10A</option>
+                <option>10B</option>
+                <option>10C</option>
+                <option>10D</option>
+
+                <option>11A</option>
+                <option>11B</option>
+                <option>11C</option>
+                <option>11D</option>
+
+                <option>12A</option>
+                <option>12B</option>
+                <option>12C</option>
+                <option>12D</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="table-scroll" id="recordsBox">
+            <table aria-live="polite">
+                <thead>
+                    <tr>
+                        <th style="color:black;">Photo</th>
+                        <th style="color:black;">Name</th>
+                        <th style="color:black;">Address</th>
+                        <th style="color:black;">Time of Arrival</th>
+                        <th style="color:black;">Class</th>
+                        <th style="color:black;">Contact no</th>
+                        <th style="color:black;">Guardian</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyB">
+                <!-- Backend will populate rows here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    // hooks for backend integration
+    const dateEl = document.getElementById('dateB'), classEl = document.getElementById('classB');
+    dateEl.addEventListener('change', fetchRows);
+    classEl.addEventListener('change', fetchRows);
+
+    function fetchRows(){
+      // Example: when backend ready, call an API with dateEl.value & classEl.value
+      console.log('fetch for', dateEl.value, classEl.value);
+      // Leave tbody empty for backend fill
+    }
+</script>
+</body>
+</html>
