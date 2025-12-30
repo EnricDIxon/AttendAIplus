@@ -27,6 +27,12 @@
           .controls{flex-direction:column;align-items:stretch}
           .table-scroll{height:300px}
         }
+        #tbodyB{
+          color: #000; /* Text color */
+          background-color: #0f5f89; /* Background color */
+       }
+        .th{background-color:#0f5f89}
+
     </style>
 </head>
 <body>
@@ -52,6 +58,8 @@
         <div class="group">
             <label style="color:#fff;padding-right:6px">CLASS</label>
             <select id="classB">
+                <option value="">All</option>
+
                 <option>1A</option>
                 <option>1B</option>
                 <option>1C</option>
@@ -118,20 +126,18 @@
     <div class="box">
         <div class="table-scroll" id="recordsBox">
             <table aria-live="polite">
-                <thead>
+                <thead style="background:#0f5f89;">
                     <tr>
-                        <th style="color:black;">Photo</th>
-                        <th style="color:black;">Name</th>
-                        <th style="color:black;">Address</th>
-                        <th style="color:black;">Time of Arrival</th>
-                        <th style="color:black;">Class</th>
-                        <th style="color:black;">Contact no</th>
-                        <th style="color:black;">Guardian</th>
+                        <th style="color:white;background:#0f5f89;">Photo</th>
+                        <th style="color:white;background:#0f5f89;">Name</th>
+                        <th style="color:white;background:#0f5f89;">Address</th>
+                        <th style="color:white;background:#0f5f89;">Time of Arrival</th>
+                        <th style="color:white;background:#0f5f89;">Class</th>
+                        <th style="color:white;background:#0f5f89;">Contact no</th>
+                        <th style="color:white;background:#0f5f89;">Guardian</th>
                     </tr>
                 </thead>
-                <tbody id="tbodyB">
-                <!-- Backend will populate rows here -->
-                </tbody>
+                <tbody id="tbodyB"></tbody>
             </table>
         </div>
     </div>
@@ -140,33 +146,39 @@
     const dateEl = document.getElementById('dateB');
     const classEl = document.getElementById('classB');
     const tbody = document.getElementById('tbodyB');
-
+    console.log("tbody element:", tbody);
     dateEl.addEventListener('change', fetchRows);
+    classEl.addEventListener('change', fetchRows);
 
-    function fetchRows() {
-        if (!dateEl.value) return;
+    // Load data once on page load
+    window.onload = fetchRows;
 
-            fetch('/attendance_data')
-                .then(res => res.json())
-                    .then(data => {
-                        const tbody = document.getElementById("tbodyB");
-                        tbody.innerHTML = "";
+    function fetchRows(){
+        fetch(`/attendance_data?date=${dateEl.value}&class=${classEl.value}`)
+            .then(res => res.json())
+            .then(data => {
+                tbody.innerHTML = "";
 
-                        data.forEach(row => {
-                            tbody.innerHTML += `
-                            <tr>
-                                <td><img src="${row.photo}" width="50"></td>
-                                <td>${row.name}</td>
-                                <td>${row.address}</td>
-                                <td>${row.time}</td>
-                                <td>${row.class}</td>
-                                <td>${row.contact}</td>
-                                <td>${row.guardian}</td>
-                            </tr>
-                            `;
-                        });
-                    });
+                if (data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7">No records found</td></tr>`;
+                    return;
+                }
 
+                data.forEach(row => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><img src="${row.photo}" width="50"></td>
+                            <td>${row.name}</td>
+                            <td>${row.address}</td>
+                            <td>${row.time}</td>
+                            <td>${row.class}</td>
+                            <td>${row.contact}</td>
+                            <td>${row.guardian}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(err => console.error(err));
     }
 </script>
 </body>

@@ -9,7 +9,7 @@ import mysql.connector as mysql
 
 def Mysql(qry,params,commit=False):
     conn = mysql.connect(host='localhost',user='root',password='Awesome@2008',database='AttendAI')
-    cursor = conn.cursor()
+    cursor = conn.cursor(dictionary=True)
     cursor.execute(qry, params)
     if commit:
         conn.commit()
@@ -21,6 +21,15 @@ def Mysql(qry,params,commit=False):
         cursor.close()
         conn.close()
         return result
+
+def format_mysql_time(t):
+    if t is None:
+        return ""
+    total_seconds = int(t.total_seconds())
+    hours = total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
+    seconds = total_seconds % 60
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
 
@@ -186,8 +195,9 @@ def success():
 
 @app.route("/attendance_data")
 def attendance_data():
-    records = []
-
+    date = request.args.get("date")
+    student_class = request.args.get("class")
+    
     qry = """
         SELECT
             s.student_id,
@@ -200,22 +210,36 @@ def attendance_data():
         FROM attendance a
         JOIN students s ON a.student_id = s.student_id
         WHERE a.status = 'Present'
-        ORDER BY a.time ASC
     """
-
-    results = Mysql(qry)
-
+    
+    params = []
+    
+    try:
+        qry += " AND a.date = %s"
+        params.append(date)
+    except:
+        pass
+    
+    if student_class:
+        qry += " AND s.class = %s"
+        params.append(student_class)
+    
+    
+    
+    results = Mysql(qry, tuple(params))
+    
+    records = []
     for row in results:
         records.append({
-            "photo": f"/static/uploads/student/{row['student_id']}/photos/1.jpg",
+            "photo": f"/static/uploads/student/{row['student_id']}/id_card/1.jpg",
             "name": row["name"],
             "address": row["address"],
-            "time": row["time"].strftime("%H:%M:%S"),
+            "time": format_mysql_time(row["time"]),
             "class": row["class"],
             "contact": row["guardian_contact"],
             "guardian": row["guardian_name"]
         })
-
+    
     return jsonify(records)
 
 
