@@ -1,35 +1,48 @@
-from flask import Flask, render_template, request, jsonify, redirect, session
-import cv2
+from flask import Flask, render_template, request, jsonify, redirect
 from datetime import datetime
 import csv
-from recognizer import recognize
 import os
 import base64
 import mysql.connector as mysql
+import cv2
+import numpy as np
+from recognizer import recognize
+import subprocess
+import sys
 
-def Mysql(qry,params,commit=False):
-    conn = mysql.connect(host='localhost',user='root',password='Awesome@2008',database='AttendAI')
+
+def Mysql(qry, params=(), commit=False):
+    conn = mysql.connect(
+        host='localhost',
+        user='root',
+        password='Awesome@2008',
+        database='AttendAI'
+    )
     cursor = conn.cursor(dictionary=True)
     cursor.execute(qry, params)
+
     if commit:
         conn.commit()
         cursor.close()
         conn.close()
-        return 'Committed'
+        return True
     else:
-        result=cursor.fetchall()
+        result = cursor.fetchall()
         cursor.close()
         conn.close()
         return result
 
-def format_mysql_time(t):
-    if t is None:
+from datetime import time
+
+def format_mysql_time(td):
+    if not td:
         return ""
-    total_seconds = int(t.total_seconds())
-    hours = total_seconds // 3600
-    minutes = (total_seconds % 3600) // 60
-    seconds = total_seconds % 60
-    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+    total = int(td.total_seconds())
+    return time(
+        hour=total // 3600,
+        minute=(total % 3600) // 60,
+        second=total % 60
+    ).strftime("%H:%M:%S")
 
 
 
@@ -37,7 +50,6 @@ def mark_attendance(student_id):
     now = datetime.now()
     date_today = now.strftime("%Y-%m-%d")   # MySQL DATE format
     time_now = now.strftime("%H:%M:%S")     # MySQL TIME format
-
     
     check_qry = """
         SELECT id FROM attendance
@@ -59,31 +71,44 @@ def mark_attendance(student_id):
 app = Flask(__name__)
 app.secret_key = "SECRET_KEY"
 
-camera = cv2.VideoCapture(0)
-def gen_frames():
-    while True:
-        success, frame = camera.read()
-        if not success:
-            break
-        else:
-            # Save frame temporarily
-            temp_path = "temp.jpg"
-            cv2.imwrite(temp_path, frame)
 
-            # Recognize face in frame
-            student_name = recognize(temp_path)
-            if student_name:
-                # Put student name on frame
-                cv2.putText(frame, f"{student_name}", (50, 50),
-                            cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
-            # Encode frame as JPEG
-            ret, buffer = cv2.imencode('.jpg', frame)
-            frame = buffer.tobytes()
+@app.route("/recognize_frame", methods=["POST"])
+def recognize_frame():
+    data = request.json.get("image")
 
-            # Yield frame in byte format
-            yield (b'--frame\r\n'
-                   b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
+    if not data:
+        return jsonify({"recognized": False})
+
+    # Decode base64 image
+    encoded = data.split(",")[1]
+    img_bytes = base64.b64decode(encoded)
+    np_arr = np.frombuffer(img_bytes, np.uint8)
+    frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+
+    # Save temporary image
+    temp_path = "temp_frame.jpg"
+    cv2.imwrite(temp_path, frame)
+
+    # Recognize student
+    student_id = recognize(temp_path)
+
+    if student_id:
+        marked = mark_attendance(student_id)
+
+        student = Mysql(
+            "SELECT name FROM students WHERE student_id=%s",
+            (student_id,)
+        )
+
+        return jsonify({
+            "recognized": True,
+            "student_id": student_id,
+            "name": student[0]["name"],
+            "marked": marked
+        })
+
+    return jsonify({"recognized": False})
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
@@ -140,7 +165,6 @@ def register():
         guardian_contact = request.form.get("guardianContact")
         guardian_email = request.form.get("guardianEmail")
         address = request.form.get("address")
-
         
         check_qry = "SELECT student_id FROM students WHERE student_id = %s"
         exists = Mysql(check_qry, (student_id,))
@@ -174,17 +198,22 @@ def register():
         os.makedirs(photo_folder, exist_ok=True)
         os.makedirs(id_card_folder, exist_ok=True)
         
-        # Save MULTIPLE images
         student_photos = request.files.getlist("studentPhotos")
-        for photo in student_photos:
-            if photo.filename:
-                photo.save(os.path.join(photo_folder, photo.filename))
+        
+        for idx, photo in enumerate(student_photos, start=1):
+            if photo and photo.filename:
+                ext = os.path.splitext(photo.filename)[1]  # .jpg / .png
+                filename = f"{idx}{ext}"
+                photo.save(os.path.join(photo_folder, filename))
         
         # Save SINGLE ID CARD
+        # Save SINGLE ID CARD as 1.jpg
         id_card = request.files.get("idCard")
         if id_card and id_card.filename:
-            id_card.save(os.path.join(id_card_folder, id_card.filename))
+            ext = os.path.splitext(id_card.filename)[1]
+            id_card.save(os.path.join(id_card_folder, f"1{ext}"))
         
+        subprocess.run([sys.executable, "extract_embeddings.py"], check=True)
         return redirect('/success')
 
     return render_template('register_student.html')
@@ -206,7 +235,8 @@ def attendance_data():
             s.class,
             s.guardian_name,
             s.guardian_contact,
-            a.time
+            a.time,
+            a.date
         FROM attendance a
         JOIN students s ON a.student_id = s.student_id
         WHERE a.status = 'Present'
@@ -231,10 +261,11 @@ def attendance_data():
     records = []
     for row in results:
         records.append({
-            "photo": f"/static/uploads/student/{row['student_id']}/id_card/1.jpg",
+            "photo": f"/static/uploads/student/{row['student_id']}/id_card/",
             "name": row["name"],
             "address": row["address"],
             "time": format_mysql_time(row["time"]),
+            "date": row["date"].strftime("%d/%m/%Y"),
             "class": row["class"],
             "contact": row["guardian_contact"],
             "guardian": row["guardian_name"]
@@ -243,6 +274,9 @@ def attendance_data():
     return jsonify(records)
 
 
+
+
+#add notification once recognised and redirect to other page
 
 
 if __name__ == '__main__':
